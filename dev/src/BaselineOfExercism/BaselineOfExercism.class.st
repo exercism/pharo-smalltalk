@@ -92,10 +92,6 @@ BaselineOfExercism >> setUpDependencies: spec [
 
 	spec baseline: 'Mocketry' with: [ spec repository: 'github://dionisiydk/Mocketry:master' ].
 
-	spec baseline: 'Ring2' with: [
-			spec
-				repository: 'github://pavel-krivanek/Ring2';
-				loads: #( calypso ) ]
 ]
 
 { #category : 'baselines' }
