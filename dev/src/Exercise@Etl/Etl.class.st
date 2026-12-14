@@ -9,7 +9,7 @@ Class {
 }
 
 { #category : 'exercism' }
-Etl >> transformData: tileDictionary [
+Etl >> transformLegacy: tileDictionary [
 	"Iterate over the input score/letter association to avoid an extra dictionary lookup"
 	
 	^ tileDictionary associations
