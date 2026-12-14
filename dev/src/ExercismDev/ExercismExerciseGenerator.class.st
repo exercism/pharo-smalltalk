@@ -279,9 +279,6 @@ ExercismExerciseGenerator >> generateMetaDataFor: testClass [
 	"write commment with exercise info to class"
 	self generateExerciseCommentFor: testClass.
 	
-	"Create UUID and version, only if creating new exercise (not regenerating existing)"
-	self regenerateExisting ifTrue: [ ^ self ].
-	
 	"compile method with uuid"
 	self generateUUIDMethodFor: testClass.
 	
