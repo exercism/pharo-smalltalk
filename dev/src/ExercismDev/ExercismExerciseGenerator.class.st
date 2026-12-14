@@ -96,6 +96,32 @@ ExercismExerciseGenerator >> canOverwriteExisting [
 ]
 
 { #category : 'internal' }
+ExercismExerciseGenerator >> compile: sourceCode classified: protocol atClass: aClass allowUndeclared: aBool [
+	"This is helper method for method generation for test class, since it should also allow 
+	 generating methods with unknown globals, as this will imply solution class generation
+	 E.g. setUp of test case will require 'instance := MySolution new', 
+	 students will generate solution class on the fly. 
+	"
+	|methodInstaller method compiler|
+	
+	sourceCode ifEmpty: [ Error signal: 'The source code should not be empty' ].
+	
+	methodInstaller := aClass  methodInstaller
+			   logged: aClass shouldLogSource;
+			   changeStamp: DateAndTime now;
+			   protocol: protocol.
+
+	compiler := aClass compiler
+		            source: sourceCode;
+		            "compatibility: permit undeclared if no requestor"
+		            permitUndeclared: aBool;
+		            permitFaulty: false.
+	method := compiler compileOrFail.
+	methodInstaller install: method into: aClass compiler: compiler.
+	^ method selector
+]
+
+{ #category : 'internal' }
 ExercismExerciseGenerator >> defaultPackageName [
 	^ 'ExercismWIP'
 ]
@@ -278,7 +304,7 @@ ExercismExerciseGenerator >> generateSetupFor: testClass [
 			tab; << self exerciseVariableName; << ' := '; << self testNameCamelCased; << ' new'.
 	].
 
-	testClass compile: src classified: 'running'
+	self compile: src classified: 'running' atClass: testClass allowUndeclared: true.
 ]
 
 { #category : 'generation' }
