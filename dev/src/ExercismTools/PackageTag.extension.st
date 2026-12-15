@@ -1,38 +1,41 @@
-Extension { #name : 'RPackageTag' }
+Extension { #name : 'PackageTag' }
 
 { #category : '*ExercismTools' }
-RPackageTag >> definedClasses [
+PackageTag >> definedClasses [
+
 	^ self classes
 ]
 
 { #category : '*ExercismTools' }
-RPackageTag >> exerciseName [
+PackageTag >> exerciseName [
 	"Provided for legacy compatibility"
-	^self name asString
+	
+	^ self name asString
 ]
 
 { #category : '*ExercismTools' }
-RPackageTag >> promoteAsExercismRPackage [
+PackageTag >> promoteAsExercismPackage [
 	"This method converts this rpackage tag into an rpackage compatible with exercism"
-	|  tagName pkgName promotedName pkg |
-	
+
+	| tagName pkgName promotedName pkg |
 	tagName := self name.
 	pkgName := self packageName.
 	promotedName := self categoryName.
-	
-	self promoteAsRPackage.
-	
-	pkg := RPackageOrganizer default packageNamed: promotedName.
-	pkg renameTo: pkgName, '@', tagName
+
+	self promoteAsPackage.
+
+	pkg := PackageOrganizer default packageNamed: promotedName.
+	pkg renameTo: pkgName , '@' , tagName
 ]
 
 { #category : '*ExercismTools' }
-RPackageTag >> root [
-	^self package
+PackageTag >> root [
+
+	^ self package
 ]
 
 { #category : '*ExercismTools' }
-RPackageTag >> snapshot [
+PackageTag >> snapshot [
 	| parentSnapshot |
 	
 	parentSnapshot := (MCPackage named: self package name) snapshot.

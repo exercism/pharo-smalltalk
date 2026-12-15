@@ -55,7 +55,7 @@ ExercismManager class >> legacyExercismPackage [
 	"Answer the default exercism package, or nil if missing"
 	| packageOrganiser |
 	
-	packageOrganiser := RPackageOrganizer default.
+	packageOrganiser := PackageOrganizer default.
 	^ packageOrganiser
 		packageNamed: self legacyPackagePrefix 
 		ifAbsent: [ nil ]

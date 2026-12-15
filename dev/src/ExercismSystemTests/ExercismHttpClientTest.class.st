@@ -20,14 +20,15 @@ ExercismHttpClientTest >> setUp [
 { #category : 'tests' }
 ExercismHttpClientTest >> testGenericGet [
 	| client response |
-	client := ExercismHttpClient newHost: 'duckduckgo.co.uk'.
+	client := ExercismHttpClient newHost: 'example.com'.
 
 	response := client getResource: '/' with: { ('q' -> 'pharo') }.
 
-	self assert: response notNil description: 'unsuccessful request to duckduckgo.co.uk'.
+	self assert: response notNil description: 'unsuccessful request to example.com'.
+	self deny: response isEmpty description: 'empty response from example.com'.
 	self
-		assert: (response includesSubstring: 'pharo.org')
-		description: 'could not find ''pharo.org'' in the response from duckduckgo.co.uk'
+		assert: (response includesSubstring: 'Example Domain')
+		description: 'could not find ''Example Domain'' in the response from example.com'
 ]
 
 { #category : 'tests' }

@@ -47,93 +47,74 @@ OcrNumbers class >> imageSize [
 { #category : 'internal' }
 OcrNumbers class >> initializeDigitsTableFrom: aString [ 
 	"Initialise a Dictionary of crc values for each digit character, parsed from aString"
-	
+
 	DigitsTable
-		ifNil: [ 
-			DigitsTable := (self parseDigitMatricesFrom: aString)
+		ifNil: [
+			DigitsTable := (self parseDigitBlocksFrom: aString)
 				inject: Dictionary new
-				into: [ :result :digitEntry | 
+				into: [ :result :digitEntry |
 					result
 						at: digitEntry value crc16 put: digitEntry key asCharacterDigit;
 						yourself ] ]
-
 ]
 
 { #category : 'internal' }
-OcrNumbers class >> parseDigitMatricesFrom: aString [ 
-	
-	"Parse aString as series of 3x4 digit ascii images, Answer a Collection or associations mapping the integer digit value, to a 2D Array of the image"
-	| digitLines matrix digits numberOfDigits |
-	
+OcrNumbers class >> parseDigitBlocksFrom: aString [
+	"Parse aString as series of 3x4 digit ascii images, Answer a Collection of associations mapping the integer digit value, to an Array of row strings for the image"
+
+	| digitLines digitBlocks numberOfDigits |
+
 	numberOfDigits := 10.
-	digitLines := (self digitsStringFrom: aString).
-	
-	matrix := Array2D
-		rows: digitLines size
-		columns: digitLines first size
-		contents: ('' join: digitLines).
-		
-	digits := self split: matrix into: numberOfDigits by: 1.
-		
-	^ digits collectWithIndex: [ :dm :i | i % numberOfDigits -> dm ]
+	digitLines := self digitsStringFrom: aString.
 
+	digitBlocks := self split: digitLines into: numberOfDigits by: 1.
+
+	^ digitBlocks collectWithIndex: [ :block :i | i % numberOfDigits -> block ]
 ]
 
 { #category : 'internal' }
-OcrNumbers class >> split: sourceMatrix into: width by: height [
-	
-	"Split a Matrix of an arbitrary number of 3x4 digit images, into a single OrderedCollection, ordered from left to rigth, top to bottom"
-	| result sliceRow sliceCol imageWidth imageHeight |
-	
-	imageWidth := self imageSize x.
-	imageHeight := self imageSize y.
-	
-	result := OrderedCollection new.
+OcrNumbers class >> split: lineStrings into: width by: height [
+	"Split row strings of 3x4 digit images into an OrderedCollection of digit blocks (left to right, top to bottom)"
 
-	1 to: height do: [ :h | 
-		1 to: width do: [ :w | 
-			sliceRow := (h - 1) * imageHeight + 1.
-			sliceCol := (w - 1) * imageWidth + 1.
+	| charWidth charHeight |
+	charWidth := self imageSize x.
+	charHeight := self imageSize y.
 
-			result
-				add:
-					(sourceMatrix
-						atRows: sliceRow
-						to: sliceRow + imageHeight - 1
-						columns: sliceCol
-						to: sliceCol + imageWidth - 1) ] ].
-
-	^ result
+	^ OrderedCollection streamContents: [ :blocks |
+		  1 to: height do: [ :h |
+			  | rowBand |
+			  rowBand := lineStrings
+				             copyFrom: (h - 1) * charHeight + 1
+				             to: h * charHeight.
+			  1 to: width do: [ :w |
+				  | startCol endCol |
+				  startCol := (w - 1) * charWidth + 1.
+				  endCol := w * charWidth.
+				  blocks nextPut: (rowBand collect: [ :row | row copyFrom: startCol to: endCol ]) ] ] ]
 ]
 
 { #category : 'exercism' }
 OcrNumbers >> convertRows: aCollection [
 	"As per exercise, convert aCollection of image line strings, into a string of numbers"
-	
-	| dimensions sourceMatrix digitMatrices horizontalGroups |
+ 	| dimensions horizontalGroups verticalGroups digitBlocks |
 	
 	dimensions := self verifyInput: aCollection.
+	horizontalGroups := dimensions x / self class imageSize x.
+	verticalGroups := dimensions y / self class imageSize y.
 
-	sourceMatrix := Array2D
-		rows: dimensions y
-		columns: dimensions x
-		contents: ('' join:  aCollection).
-
-	horizontalGroups := dimensions x / (self class imageSize x).
-	
-	digitMatrices := self class
-		split: sourceMatrix
+	digitBlocks := self class
+		split: aCollection
 		into: horizontalGroups
-		by: dimensions y / (self class imageSize y).
+		by: verticalGroups.
 
 	^ String
-		streamContents: [ :stream | 
-			digitMatrices
-				doWithIndex: [ :matrix :i | 
+		streamContents: [ :stream |
+			digitBlocks
+				doWithIndex: [ :block :i |
 					(self shouldSplit: i in: horizontalGroups)
 						ifTrue: [ stream nextPut: $, ].
 					stream
-						nextPut: (self class digitsTable at: matrix crc16 ifAbsent: [ $? ]) ] ]
+						nextPut: (self class digitsTable at: block crc16 ifAbsent: [ $? ]) ] ]
 ]
 
 { #category : 'exercism' }

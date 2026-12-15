@@ -6,6 +6,12 @@ Class {
 }
 
 { #category : 'accessing' }
+ExercismHintRule class >> ruleName [
+
+	^ self name asString
+]
+
+{ #category : 'accessing' }
 ExercismHintRule >> group [
 	^'Exercism Hint'
 ]

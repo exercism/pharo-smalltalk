@@ -2,8 +2,7 @@
 
 [![Build & Unit tests](https://github.com/exercism/pharo-smalltalk/actions/workflows/ci.yml/badge.svg)](https://github.com/exercism/pharo-smalltalk/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/release/exercism/pharo-smalltalk.svg)](https://github.com/exercism/pharo-smalltalk/releases/latest)
-[![Pharo 12](https://img.shields.io/badge/Pharo-12-informational)](https://get.pharo.org/120+vm)
-[![Pharo 11](https://img.shields.io/badge/Pharo-11-informational)](https://get.pharo.org)
+[![Pharo 14](https://img.shields.io/badge/Pharo-14-informational)](https://get.pharo.org)
 
 
 

@@ -63,11 +63,11 @@ ExercismHttpClient class >> promptForToken [
 	title := (initialAnswer ifEmpty: [ '' ] ifNotEmpty: [ 'Unauthorized or Invalid token. ' ]) , 
 		'Please enter your Exercism student token'.
 		
-	newToken := MorphicUIManager default requestText: requestText initialAnswer: initialAnswer title: title.
+	newToken := UIManager default request: requestText initialAnswer: initialAnswer title: title.
 	newToken ifNil: [ ^false ].
 	(newToken = ApiToken)  ifTrue: [ ^false ].
 	
-	ExercismHttpClient configureToken: newToken.
+	self configureToken: newToken.
 	^true "retry"
 ]
 
@@ -199,26 +199,24 @@ ExercismHttpClient >> parameterString [
 
 { #category : 'internal' }
 ExercismHttpClient >> patch [
+
 	| response status statusCode successCodes |
-	
 	response := self zincClient patch.
-	
+
 	status := self zincClient response statusLine.
 	statusCode := self responseCode.
-	
-	successCodes := {201 -> 'SUCCESS'. 400 -> 'NO CHANGES'} asDictionary.
-	
-	(successCodes includesKey: statusCode)
-		ifTrue: [ 
-				self inform: 'Exercism Submit - ' , (successCodes at: statusCode) value. 
-				^response ].
-		
-	statusCode = 401 ifTrue: [ 
-		ExUnauthorized signalBadToken: ApiToken ].
-	
-	self error:
-			'Exercism Submit - UNKNOWN ERROR (' , 
-			statusCode printString, ' ' , status reason , ')'
+
+	successCodes := {
+		                (201 -> 'SUCCESS').
+		                (400 -> 'NO CHANGES') } asDictionary.
+
+	(successCodes includesKey: statusCode) ifTrue: [
+			InformativeNotification signal: 'Exercism Submit - ' , (successCodes at: statusCode) value.
+			^ response ].
+
+	statusCode = 401 ifTrue: [ ExUnauthorized signalBadToken: ApiToken ].
+
+	self error: 'Exercism Submit - UNKNOWN ERROR (' , statusCode printString , ' ' , status reason , ')'
 ]
 
 { #category : 'public' }

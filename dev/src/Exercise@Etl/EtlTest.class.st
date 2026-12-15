@@ -1,22 +1,28 @@
 "
 # Etl
 
-We are going to do the `Transform` step of an Extract-Transform-Load.
+# Introduction
 
-### ETL
+You work for a company that makes an online multiplayer game called Lexiconia.
 
-Extract-Transform-Load (ETL) is a fancy way of saying, ""We have some crufty, legacy data over in this system, and now we need it in this shiny new system over here, so
-we're going to migrate this.""
+To play the game, each player is given 13 letters, which they must rearrange to create words.
+Different letters have different point values, since it's easier to create words with some letters than others.
 
-(Typically, this is followed by, ""We're only going to need to run this
-once."" That's then typically followed by much forehead slapping and
-moaning about how stupid we could possibly be.)
+The game was originally launched in English, but it is very popular, and now the company wants to expand to other languages as well.
 
-### The goal
+Different languages need to support different point values for letters.
+The point values are determined by how often letters are used, compared to other letters in that language.
 
-We're going to extract some scrabble scores from a legacy system.
+For example, the letter 'C' is quite common in English, and is only worth 3 points.
+But in Norwegian it's a very rare letter, and is worth 10 points.
 
-The old system stored a list of letters per score:
+To make it easier to add new languages, your team needs to change the way letters and their point values are stored in the game.
+
+# Instructions
+
+Your task is to change the data format of letters and their point values in the game.
+
+Currently, letters are stored in groups based on their score, in a one-to-many mapping.
 
 - 1 point: ""A"", ""E"", ""I"", ""O"", ""U"", ""L"", ""N"", ""R"", ""S"", ""T"",
 - 2 points: ""D"", ""G"",
@@ -26,26 +32,19 @@ The old system stored a list of letters per score:
 - 8 points: ""J"", ""X"",
 - 10 points: ""Q"", ""Z"",
 
-The shiny new scrabble system instead stores the score per letter, which
-makes it much faster and easier to calculate the score for a word. It
-also stores the letters in lower-case regardless of the case of the
-input letters:
+This needs to be changed to store each individual letter with its score in a one-to-one mapping.
 
 - ""a"" is worth 1 point.
 - ""b"" is worth 3 points.
 - ""c"" is worth 3 points.
 - ""d"" is worth 2 points.
-- Etc.
+- etc.
 
-Your mission, should you choose to accept it, is to transform the legacy data
-format to the shiny new format.
+As part of this change, the team has also decided to change the letters to be lower-case rather than upper-case.
 
-### Notes
-
-A final note about scoring, Scrabble is played around the world in a
-variety of languages, each with its own unique scoring table. For
-example, an ""E"" is scored at 2 in the Māori-language version of the
-game while being scored at 4 in the Hawaiian-language version.
+~~~~exercism/note
+If you want to look at how the data was previously structured and how it needs to change, take a look at the examples in the test suite.
+~~~~
 
 ## Instructions append
 
@@ -56,7 +55,7 @@ Class {
 	#name : 'EtlTest',
 	#superclass : 'ExercismTest',
 	#instVars : [
-		'etlCalculator'
+		'etl'
 	],
 	#category : 'Exercise@Etl',
 	#package : 'Exercise@Etl'
@@ -75,10 +74,8 @@ EtlTest class >> exercise [
 
 { #category : 'config' }
 EtlTest class >> exerciseTitle [
-
-	"Answer the exercise title string, obtained from metadata.toml"
-	
-	^ 'OTL'
+	"Answer a title of this exercise"
+	^ 'ETL'
 ]
 
 { #category : 'config' }
@@ -89,44 +86,57 @@ EtlTest class >> uuid [
 
 { #category : 'config' }
 EtlTest class >> version [
-	"Generated from specification: 22 March 2019"
-	^'1.0.1'
+	"Generated from specification: 14 December 2026"
+	^ '2.0.0'
 ]
 
 { #category : 'running' }
 EtlTest >> setUp [
 	super setUp.
-	etlCalculator := Etl new
+	etl := Etl new
 ]
 
 { #category : 'tests' }
-EtlTest >> test01_TransformsASingleLetter [
+EtlTest >> test01_SingleLetter [
+	"Tip: Remember to review the class [Comment] tab"
+	<exeTestName: 'single letter'>
+	<exeTestUUID: '78a7a9f9-4490-4a47-8ee9-5a38bb47d28f'>
+
 	| result |
 
-	result := etlCalculator transformData: ((Dictionary new) add: ('1'->#('A' )); yourself) .
+	result := etl transformLegacy: ((Dictionary new) add: ('1'->#('A')); yourself) .
 	self assert: result equals: ((Dictionary new) add: ('a'->1); yourself)
 ]
 
 { #category : 'tests' }
-EtlTest >> test02_TransformASingleScoreWithMultipleLetters [
+EtlTest >> test02_SingleScoreWithMultipleLetters [
+	<exeTestName: 'single score with multiple letters'>
+	<exeTestUUID: '60dbd000-451d-44c7-bdbb-97c73ac1f497'>
+
 	| result |
 
-	result := etlCalculator transformData: ((Dictionary new) add: ('1'->#('A' 'E' 'I' 'O' 'U' )); yourself) .
+	result := etl transformLegacy: ((Dictionary new) add: ('1'->#('A' 'E' 'I' 'O' 'U')); yourself) .
 	self assert: result equals: ((Dictionary new) add: ('i'->1); add: ('e'->1); add: ('a'->1); add: ('u'->1); add: ('o'->1); yourself)
 ]
 
 { #category : 'tests' }
-EtlTest >> test03_TransformMultipleScoresWithMultipleLetters [
+EtlTest >> test03_MultipleScoresWithMultipleLetters [
+	<exeTestName: 'multiple scores with multiple letters'>
+	<exeTestUUID: 'f5c5de0c-301f-4fdd-a0e5-df97d4214f54'>
+
 	| result |
 
-	result := etlCalculator transformData: ((Dictionary new) add: ('1'->#('A' 'E' )); add: ('2'->#('D' 'G' )); yourself) .
+	result := etl transformLegacy: ((Dictionary new) add: ('1'->#('A' 'E')); add: ('2'->#('D' 'G')); yourself) .
 	self assert: result equals: ((Dictionary new) add: ('g'->2); add: ('a'->1); add: ('d'->2); add: ('e'->1); yourself)
 ]
 
 { #category : 'tests' }
-EtlTest >> test04_TransformsMultipleScoresWithDifferingNumbersOfLetters [
+EtlTest >> test04_MultipleScoresWithDifferingNumbersOfLetters [
+	<exeTestName: 'multiple scores with differing numbers of letters'>
+	<exeTestUUID: '5db8ea89-ecb4-4dcd-902f-2b418cc87b9d'>
+
 	| result |
 
-	result := etlCalculator transformData: ((Dictionary new) add: ('8'->#('J' 'X' )); add: ('4'->#('F' 'H' 'V' 'W' 'Y' )); add: ('2'->#('D' 'G' )); add: ('5'->#('K' )); add: ('3'->#('B' 'C' 'M' 'P' )); add: ('1'->#('A' 'E' 'I' 'O' 'U' 'L' 'N' 'R' 'S' 'T' )); add: ('10'->#('Q' 'Z' )); yourself) .
+	result := etl transformLegacy: ((Dictionary new) add: ('8'->#('J' 'X')); add: ('4'->#('F' 'H' 'V' 'W' 'Y')); add: ('2'->#('D' 'G')); add: ('5'->#('K')); add: ('3'->#('B' 'C' 'M' 'P')); add: ('1'->#('A' 'E' 'I' 'O' 'U' 'L' 'N' 'R' 'S' 'T')); add: ('10'->#('Q' 'Z')); yourself) .
 	self assert: result equals: ((Dictionary new) add: ('g'->2); add: ('z'->10); add: ('s'->1); add: ('l'->1); add: ('e'->1); add: ('x'->8); add: ('q'->10); add: ('j'->8); add: ('c'->3); add: ('v'->4); add: ('o'->1); add: ('h'->4); add: ('a'->1); add: ('t'->1); add: ('m'->3); add: ('f'->4); add: ('y'->4); add: ('r'->1); add: ('k'->5); add: ('d'->2); add: ('w'->4); add: ('p'->3); add: ('i'->1); add: ('b'->3); add: ('u'->1); add: ('n'->1); yourself)
 ]

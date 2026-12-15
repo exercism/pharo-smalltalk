@@ -14,15 +14,12 @@ ExercismHintTwoFerReuseRule class >> checksMethod [
 	^true
 ]
 
-{ #category : 'accessing' }
-ExercismHintTwoFerReuseRule >> basicCheck: compiledMethod [
-	compiledMethod methodClass name = #TwoFer ifTrue: [ 
-		|literals|
-		literals := compiledMethod sourceCode parseLiterals.
-		literals first = #who ifTrue: [ ^ (literals includes: #who:) not ].
-		].
-	^false
+{ #category : 'running' }
+ExercismHintTwoFerReuseRule >> basicCheck: aCompiledMethod [
 
+^ aCompiledMethod methodClass name = #TwoFer
+        and: [ aCompiledMethod selector = #who
+        and: [ (aCompiledMethod sendsSelector: #who:) not ] ]
 ]
 
 { #category : 'accessing' }

@@ -172,15 +172,15 @@ ExercismGenerator >> configletRootReference [
 
 { #category : 'helper' }
 ExercismGenerator >> createTagSnapshotFor: packageOrTag [
-	| parentSnapshot |
-	
+	| parentSnapshot targetTag filtered |
 	parentSnapshot := (MCPackage named: packageOrTag package name) snapshot.
-	
-	^ MCSnapshot
-		fromDefinitions:
-			(parentSnapshot definitions
-				select:
-					[ :mc | mc className isNil or: [ mc actualClass category endsWith: packageOrTag name ] ])
+	targetTag := packageOrTag name.
+
+	filtered := parentSnapshot definitions select: [ :mc |
+		(self isIncludedClassDefinition: mc inTag: targetTag)
+			or: [ self isIncludedMethodDefinition: mc inTag: targetTag ] ].
+
+	^ MCSnapshot fromDefinitions: filtered
 ]
 
 { #category : 'helper' }
@@ -394,6 +394,27 @@ ExercismGenerator >> initialize [
 	super initialize.
 	self exercisesDirReference: self class defaultPath asFileReference.
 
+]
+
+{ #category : 'helper' }
+ExercismGenerator >> isIncludedClassDefinition: mc inTag: tagName [
+	| actualClass |
+	mc isClassDefinition ifFalse: [ ^ false ].
+	actualClass := mc actualClass.
+	actualClass ifNil: [ ^ false ].
+	^ actualClass category endsWith: tagName
+]
+
+{ #category : 'helper' }
+ExercismGenerator >> isIncludedMethodDefinition: mc inTag: tagName [
+
+	mc isMethodDefinition ifFalse: [ ^ false ].
+
+	"1. Extension method belonging to the tag (e.g. *Exercise@Rectangles)"
+	"2. Instance side as well as class side methods with actual class category"
+	^ mc isExtensionMethod 
+	ifTrue: [ mc category endsWith: tagName]
+	ifFalse: [ mc actualClass category endsWith: tagName]
 ]
 
 { #category : 'helper' }

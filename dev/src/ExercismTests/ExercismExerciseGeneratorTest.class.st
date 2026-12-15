@@ -181,7 +181,7 @@ ExercismExerciseGeneratorTest >> testGenerateExerciseFrom [
 	
 	"verify if mock test class exists with all test cases, methods and comment"
 	
-	aPackage := (RPackageOrganizer default
+	aPackage := (PackageOrganizer default
 		packageNamed: 'ExercismWIP').
 	"test mock class should exist in package"
 	self assert: (aPackage includesClassNamed: self mockClassName).

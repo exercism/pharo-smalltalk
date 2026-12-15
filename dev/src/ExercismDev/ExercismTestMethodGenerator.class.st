@@ -130,8 +130,7 @@ ExercismTestMethodGenerator >> generateTest [
 		ifFalse: [ self generateCodeAssertEqualsOn: outStream  ].
 		
 	].
-	
-	ExercismExerciseGenerator new compile: sourceCode for: self testClass selector: testNameSelector protocol: 'tests'
+	self testClass compile: sourceCode classified: 'tests'
 ]
 
 { #category : 'API - actions' }

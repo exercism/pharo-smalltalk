@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        smalltalk: [Pharo64-12,  Pharo64-11]
+        smalltalk: [Pharo64-14]
     name: ${{ matrix.smalltalk }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1

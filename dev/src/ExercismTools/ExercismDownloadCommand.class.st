@@ -45,7 +45,7 @@ ExercismDownloadCommand >> installExerciseFor: submission [
 	submission installDefinitionsFromSnapshot.
 
 	SystemAnnouncer uniqueInstance
-		announce: (RPackageRegistered to: submission exercise exercisePackage).
+		announce: (PackageAdded to: submission exercise exercisePackage).
 	
 ]
 

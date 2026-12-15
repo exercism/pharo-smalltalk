@@ -37,8 +37,8 @@ Class {
 
 { #category : 'examples' }
 ExercismExerciseGenerator class >> convertLegacyTagsToPackages [
-	ExercismManager legacyExercismPackage classTags
-		do: [ :t | t promoteAsExercismRPackage ]
+
+	ExercismManager legacyExercismPackage classTags do: [ :t | t promoteAsExercismPackage ]
 ]
 
 { #category : 'examples' }
@@ -96,16 +96,29 @@ ExercismExerciseGenerator >> canOverwriteExisting [
 ]
 
 { #category : 'internal' }
-ExercismExerciseGenerator >> compile: src for: aClass selector: aSelector protocol: aName [
+ExercismExerciseGenerator >> compile: sourceCode classified: protocol atClass: aClass allowUndeclared: aBool [
+	"This is helper method for method generation for test class, since it should also allow 
+	 generating methods with unknown globals, as this will imply solution class generation
+	 E.g. setUp of test case will require 'instance := MySolution new', 
+	 students will generate solution class on the fly. 
+	"
+	|methodInstaller method compiler|
 	
-	"compiles method even with undeclared globals (solution class)"
-	aClass compile: src.
+	sourceCode ifEmpty: [ Error signal: 'The source code should not be empty' ].
+	
+	methodInstaller := aClass  methodInstaller
+			   logged: aClass shouldLogSource;
+			   changeStamp: DateAndTime now;
+			   protocol: protocol.
 
-	"categorize compiled method to proper protocol"
-	aClass 
-		addAndClassifySelector: aSelector
-		withMethod: (aClass compiledMethodAt: aSelector)
-		inProtocol: aName
+	compiler := aClass compiler
+		            source: sourceCode;
+		            "compatibility: permit undeclared if no requestor"
+		            permitUndeclared: aBool;
+		            permitFaulty: false.
+	method := compiler compileOrFail.
+	methodInstaller install: method into: aClass compiler: compiler.
+	^ method selector
 ]
 
 { #category : 'internal' }
@@ -117,9 +130,9 @@ ExercismExerciseGenerator >> defaultPackageName [
 ExercismExerciseGenerator >> ensureCreateExerciseWIPPackage [
 	
 	"WIP package with exercises"
-	(RPackageOrganizer default
+	(PackageOrganizer default
 		includesPackageNamed: self defaultPackageName)
-			ifFalse: [ RPackageOrganizer default createPackageNamed: self defaultPackageName ]
+			ifFalse: [ PackageOrganizer default createPackageNamed: self defaultPackageName ]
 ]
 
 { #category : 'accessing' }
@@ -237,7 +250,7 @@ ExercismExerciseGenerator >> generateExerciseTitleFor: testClass [
 			<< ('^ ''{1}''' format: {self exerciseTitleString}) 
 	].
 	
-	self compile: source for: testClass class selector: #exerciseTitle protocol: 'config'
+	testClass class compile: source classified: 'config'
 ]
 
 { #category : 'generation' }
@@ -266,9 +279,6 @@ ExercismExerciseGenerator >> generateMetaDataFor: testClass [
 	"write commment with exercise info to class"
 	self generateExerciseCommentFor: testClass.
 	
-	"Create UUID and version, only if creating new exercise (not regenerating existing)"
-	self regenerateExisting ifTrue: [ ^ self ].
-	
 	"compile method with uuid"
 	self generateUUIDMethodFor: testClass.
 	
@@ -291,8 +301,7 @@ ExercismExerciseGenerator >> generateSetupFor: testClass [
 			tab; << self exerciseVariableName; << ' := '; << self testNameCamelCased; << ' new'.
 	].
 
-	self compile: src for: testClass selector: #setUp protocol: 'running'
-		
+	self compile: src classified: 'running' atClass: testClass allowUndeclared: true.
 ]
 
 { #category : 'generation' }
@@ -336,8 +345,7 @@ ExercismExerciseGenerator >> generateUUIDMethodFor: testClass [
 			<< '"Answer a unique id for this exercise"'; cr; tab;
 			<< ('^''{1}''' format: {self nextUUID printString}) 
 	].
-	
-	self compile: source for: testClass class selector: #uuid protocol: 'config'
+	testClass class compile: source classified: 'config'.
 ]
 
 { #category : 'generation' }
@@ -350,9 +358,7 @@ ExercismExerciseGenerator >> generateVersionMethodFor: testClass [
 			<< ('"Generated from specification: {1}"' format: {Date today}); cr; tab;
 			<< ('^''{1}''' format: {self versionString})
 	].
-	
-	self compile: source for: testClass class selector: #version protocol: 'config'
-		
+	testClass class compile: source classified: 'config'		
 ]
 
 { #category : 'generation' }
@@ -534,11 +540,9 @@ ExercismExerciseGenerator >> updateTests [
 									s
 										cr;
 										nextPutAll: l ] ].
-					self
-						compile: newSrc
-						for: c
-						selector: cm selector
-						protocol: 'running' ] ]
+								
+					c compile: newSrc classified: 'running'. 
+			] ]
 ]
 
 { #category : 'internal' }

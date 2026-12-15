@@ -9,21 +9,20 @@ Class {
 	#tag : 'UnitTests'
 }
 
-{ #category : 'private' }
+{ #category : 'test-data' }
 ExercismSubmissionTest class >> mockSnapshotSTON [
 ^	'MCSnapshot {
 	#definitions : OrderedCollection [
 		MCOrganizationDefinition {
-			#categories : [
-				#''Exercise@DependencyMock''
-			]
+			#packageName : #''Exercise@DependencyMock'',
+			#tagNames : [ ]
 		},
 		MCMethodDefinition {
 			#classIsMeta : false,
-			#source : ''mockMethod ^ BMock mockMethod'',
+			#source : ''mockMethod ^ \''Call from class: \'', self class name'',
 			#category : #''as yet unclassified'',
 			#selector : #mockMethod,
-			#className : #AMock
+			#className : #CMock
 		},
 		MCMethodDefinition {
 			#classIsMeta : false,
@@ -34,27 +33,16 @@ ExercismSubmissionTest class >> mockSnapshotSTON [
 		},
 		MCMethodDefinition {
 			#classIsMeta : false,
-			#source : ''mockMethod ^ \''Call from class: \'', self class name'',
+			#source : ''mockMethod ^ BMock mockMethod'',
 			#category : #''as yet unclassified'',
 			#selector : #mockMethod,
-			#className : #CMock
-		},
-		MCClassDefinition {
-			#name : #AMock,
-			#superclassName : #BMock,
-			#variables : OrderedCollection [ ],
-			#category : #''Exercise@DependencyMock'',
-			#type : #normal,
-			#comment : '''',
-			#commentStamp : '''',
-			#traitComposition : ''{}'',
-			#classTraitComposition : ''{}''
+			#className : #AMock
 		},
 		MCClassDefinition {
 			#name : #CMock,
 			#superclassName : #Object,
 			#variables : OrderedCollection [ ],
-			#category : #''Exercise@DependencyMock'',
+			#packageName : #''Exercise@DependencyMock'',
 			#type : #normal,
 			#comment : '''',
 			#commentStamp : '''',
@@ -65,7 +53,18 @@ ExercismSubmissionTest class >> mockSnapshotSTON [
 			#name : #BMock,
 			#superclassName : #CMock,
 			#variables : OrderedCollection [ ],
-			#category : #''Exercise@DependencyMock'',
+			#packageName : #''Exercise@DependencyMock'',
+			#type : #normal,
+			#comment : '''',
+			#commentStamp : '''',
+			#traitComposition : ''{}'',
+			#classTraitComposition : ''{}''
+		},
+		MCClassDefinition {
+			#name : #AMock,
+			#superclassName : #BMock,
+			#variables : OrderedCollection [ ],
+			#packageName : #''Exercise@DependencyMock'',
 			#type : #normal,
 			#comment : '''',
 			#commentStamp : '''',
@@ -74,38 +73,41 @@ ExercismSubmissionTest class >> mockSnapshotSTON [
 		}
 	],
 	#classDefinitionCache : {
-		#AMock : @8,
-		#CMock : @10,
-		#BMock : @12
+		#AMock : @12,
+		#CMock : @8,
+		#BMock : @10
 	}
 }'
 ]
 
-{ #category : 'tests' }
+{ #category : 'test-data' }
 ExercismSubmissionTest class >> prepareMockPackageWithDependentClasses [
 " this is used for generating STON representation of MCSnapshot (see class side method), we don't need to create classes during test"
 |aClass bClass cClass aPackage|
 
-	cClass := Object subclass: #CMock
-		instanceVariableNames: ''
-		classVariableNames: ''
-		package: 'Exercise@DependencyMock'.
+	cClass := Object << #CMock
+		slots: {};
+		sharedVariables: {};
+		package: 'Exercise@DependencyMock';
+		install.
 		
-	bClass := (self class environment at: #CMock) subclass: #BMock
-		instanceVariableNames: ''
-		classVariableNames: ''
-		package: 'Exercise@DependencyMock'.
+	bClass := (self class environment at: #CMock) << #BMock
+		slots: {};
+		sharedVariables: {};
+		package: 'Exercise@DependencyMock';
+		install.
 
-	aClass := (self class environment at: #BMock) subclass: #AMock
-		instanceVariableNames: ''
-		classVariableNames: ''
-		package: 'Exercise@DependencyMock'.
+	aClass := (self class environment at: #BMock) << #AMock
+		slots: {};
+		sharedVariables: {};
+		package: 'Exercise@DependencyMock';
+		install.
 
 	aClass compile: 'mockMethod ^ BMock mockMethod'.
 	bClass compile: 'mockMethod ^ CMock mockMethod'.
 	cClass compile: 'mockMethod ^ ''Call from class: '', self class name'.
 
-	aPackage := RPackageOrganizer default packageNamed: 'Exercise@DependencyMock'.
+	aPackage := PackageOrganizer default packageNamed: 'Exercise@DependencyMock'.
 	^ TonelWriter new toSTON: aPackage snapshot.
 ]
 
@@ -127,13 +129,13 @@ ExercismSubmissionTest class >> sampleDataFor: testName filenames: filenameList 
 			
 ]
 
-{ #category : 'tests' }
+{ #category : 'fixtures' }
 ExercismSubmissionTest >> mockClassesSnapshot [
 
 	^ STON fromString: self class mockSnapshotSTON
 ]
 
-{ #category : 'tests' }
+{ #category : 'fixtures' }
 ExercismSubmissionTest >> prepareMockContentData [
 	"prepareContentData in expected dictionary format"
 
@@ -153,7 +155,7 @@ ExercismSubmissionTest >> prepareMockContentData [
 { #category : 'running' }
 ExercismSubmissionTest >> tearDown [ 
 	|aPackage|
-	aPackage := RPackageOrganizer default packageNamed: 'Exercise@DependencyMock' ifAbsent: [nil].
+	aPackage := PackageOrganizer default packageNamed: 'Exercise@DependencyMock' ifAbsent: [nil].
 	aPackage ifNotNil: [ aPackage removeFromSystem].
 	super tearDown
 ]
@@ -235,7 +237,7 @@ ExercismSubmissionTest >> testLoadingDependentClasses [
 
 	"this will effectively load dependent classes"
 	exercismSubmission installDefinitionsFromSnapshot.
-	loadedPackage := RPackageOrganizer default packageNamed: #'Exercise@DependencyMock' ifAbsent: [nil].
+	loadedPackage := PackageOrganizer default packageNamed: #'Exercise@DependencyMock' ifAbsent: [nil].
 	self deny: loadedPackage isNil.
 	self assert: (loadedPackage includesClassNamed: #AMock).
 	self assert: (loadedPackage includesClassNamed: #BMock).

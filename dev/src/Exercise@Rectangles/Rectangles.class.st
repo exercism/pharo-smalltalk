@@ -13,12 +13,14 @@ Class {
 
 { #category : 'helper' }
 Rectangles >> getAllRectangleCornersIn: matrix [
-	^ matrix
-		withIndicesInject: OrderedCollection new
-		into: [ :result :value :r :c | 
-			value = $+
-				ifTrue: [ result add: r @ c ].
-			result ]
+
+	^ (1 to: matrix size) flatCollect: [ :r |
+
+		| row |
+		row := matrix at: r.
+		(1 to: row size)
+			select: [ :c | (row at: c) = $+ ]
+			thenCollect: [ :c | r @ c ] ]
 ]
 
 { #category : 'helper' }
@@ -28,19 +30,10 @@ Rectangles >> possibleRectangleRegionsIn: matrix [
 	| corners |
 	corners := self getAllRectangleCornersIn: matrix.
 
-	^ corners
-		inject: Set new
-		into: [ :result :corner | 
-			| lowerCorners |
-			
-			lowerCorners := self potentialLowerCornersFor: corner given: corners.
-
-			result
-				addAll:
-					(lowerCorners
-						collect: [ :lc | corner region: lc ]
-						thenSelect: [ :region | region isValid ]);
-				yourself ]
+	^ (corners flatCollect: [ :corner |
+		(self potentialLowerCornersFor: corner given: corners)
+			collect: [ :lc | corner region: lc ]
+			thenSelect: [ :region | region isValid ] ]) asSet
 ]
 
 { #category : 'helper' }
@@ -54,17 +47,10 @@ Rectangles >> potentialLowerCornersFor: topLeftCorner given: corners [
 { #category : 'exercism' }
 Rectangles >> rectanglesFromStrings: aCollection [
 	"Answer the number of rectangles recognized in aCollection of Strings"
-	
-	| matrix |
-	
+
 	aCollection ifEmpty: [ ^ 0 ].
-	
-	matrix := Array2D
-		rows: aCollection size
-		columns: aCollection first size
-		contents: (aCollection flatCollect: [ :c | c ]).
 		
-	^(self possibleRectangleRegionsIn: matrix) count: [ :region | 
-		region definesRectangleIn: matrix ]
+	^(self possibleRectangleRegionsIn: aCollection) count: [ :region | 
+		region definesRectangleIn: aCollection ]
 		
 ]

@@ -77,17 +77,25 @@ Steps to complete exercise:
 3. Commit changes to your repository fork and publish changes by issing PR.
 
 #### TLDR: Quick guide to generate and export practice exercise
-In short: all you need is generate and export exercise from Pharo, execute in Playground:
+In short: 
+1. Generate exercise (test class) from problem specification.
+2. Work on solution class and methods in Pharo.
+3. Export exercise from Pharo.
+
+In Pharo Playground:
 ```Smalltalk
-"Obtain exercise from problem specification"
+"1. Obtain exercise from problem specification and generate new test class"
 ExercismExerciseGenerator new generateExerciseFrom: 'path-to-problem-specifications/exercises/slug-name' asFileReference.
 
-"Update exercise version within Pharo image  (with updated test cases) to output exercise directory (once you have solution class defined)"
+"2. Then work on solution class (using class browser) in exercise package e.g. Exercise@Luhn"
+
+"3. Update exercise version within Pharo image  (with updated test cases) to output exercise directory (once you have solution class defined)"
 ExercismGenerator new 
 	exercisesDirReference: 'path-to-local-repository/exercises/practice' asFileReference;
 	generateForExercise: 'slug-name'.
 ```
-  > __Note__: More details in steps below. 
+ > [!CAUTION]
+> `ExercismGenerator` uses `bin/configlet` so fetch configlet first (`bin/fetch-configlet`). 
 
 ![Workflow to complete Practise exercise](/docs/images/overview-exercism-pharo-contribution.svg)
 
@@ -193,7 +201,7 @@ ExercismGenerator new
 
 > __Notes__: 
   - ExercismGenerator will update main config.json automatically (create new if not present).
-  - will sync all docs, metadata, filepaths for specified exercise(s) by using configlet command. See details: [Using sync when adding a new exercise](https://github.com/exercism/configlet#using-sync-when-adding-a-new-exercise-to-a-track)
+  - will sync all docs, metadata, filepaths for specified exercise(s) by using configlet command (make sure configlet is fetched by `bin/fetch-configlet`). See details: [Using sync when adding a new exercise](https://github.com/exercism/configlet#using-sync-when-adding-a-new-exercise-to-a-track)
 
 ####  Update Pharo-smalltalk project baseline
 Step 2b: Update Pharo-smalltalk project baseline by adding exercise name in list of `BaselineOfExercism>>exercisePackageNames` method. This will ensure your exercise to be loaded, when project is loaded including new exercise by Metacello command.

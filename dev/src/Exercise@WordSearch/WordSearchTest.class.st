@@ -1,9 +1,9 @@
 "
 # WordSearch
 
-# Description
+# Instructions
 
-In word search puzzles you get a square of letters and have to find specific words in them.
+In a word search puzzle, you find specific words hidden in a rectangular grid of letters.
 
 For example:
 
@@ -28,7 +28,7 @@ Given a puzzle and a list of words return the location of the first and last let
 
 ## Instructions append
 
-2-dimensional array and Point class might be your friends here. Also, search result needs to be in desired format for unit tests, so separate class definition might be needed for word search results.
+2-dimensional array can be done using array of arrays and Point class might be your friend here. Also, search result needs to be in desired format for unit tests, so separate class definition might be needed for word search results.
 
 "
 Class {
@@ -48,6 +48,12 @@ WordSearchTest class >> exercise [
 			difficulty: 6;
 			topics: #('arrays' 'dictionary' 'strings' 'iteration' 'extension-methods' 'points');
 			yourself
+]
+
+{ #category : 'config' }
+WordSearchTest class >> exerciseTitle [
+	"Answer a title of this exercise"
+	^ 'Word Search'
 ]
 
 { #category : 'config' }

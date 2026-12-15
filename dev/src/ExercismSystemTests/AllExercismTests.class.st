@@ -26,7 +26,7 @@ AllExercismTests class >> allExercismTestsFor: packagesNameList [
 	^ packagesNameList
 		inject: Set new
 		into: [ :finalResult :pkgName | 
-			(RPackageOrganizer default packageNamed: pkgName) packages
+			(PackageOrganizer default packageNamed: pkgName) packages
 				inject: finalResult
 				into: [ :result :pkg | 
 					result

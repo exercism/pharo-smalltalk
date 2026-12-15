@@ -80,7 +80,7 @@ ExercismExerciseTest >> testExercisePackage [
 { #category : 'tests' }
 ExercismExerciseTest >> testExercisePackageTag [
 	
-	self assert: TestExerciseTest exercise exercisePackageContainer class equals: RPackage.
+	self assert: TestExerciseTest exercise exercisePackageContainer class equals: Package.
 	self assert: TestExerciseTest exercise exercisePackageContainer equals: TestExerciseTest package.	
 	self assert: TestmanyTest exercise exercisePackageContainer equals: TestmanyTest package.
 ]

@@ -19,6 +19,6 @@ ExercismPackageTest >> testExerciseNameOnRPackageTag [
 
 	self
 		assertCollection:
-		(self class package classTags collect: #exerciseName)
+		(self class package tags collect: #exerciseName)
 		includesAny: #( 'UnitTests' #Mock )
 ]

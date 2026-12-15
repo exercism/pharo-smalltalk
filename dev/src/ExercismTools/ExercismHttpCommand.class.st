@@ -30,16 +30,16 @@ ExercismHttpCommand >> execute [
 ExercismHttpCommand >> executeCheckingToken: aBlock [
 	"Evaluate aBlock, after verifying the api token"
 
-	^ [ 
-		self httpClient verifyToken.
-		aBlock value 
-	]
-		on: ExUnauthorized  
-		do: [ :error | 
-			self httpClient promptForToken
-				ifTrue: [ error retry ]
-				ifFalse: [ self inform: 'Operation Aborted!'.
-					nil ] ]
+	^ [
+		  self httpClient verifyToken.
+		  aBlock value ]
+		  on: ExUnauthorized
+		  do: [ :error |
+				  self httpClient promptForToken
+					  ifTrue: [ error retry ]
+					  ifFalse: [
+							  InformativeNotification signal: 'Operation Aborted!'.
+							  nil ] ]
 ]
 
 { #category : 'accessing' }

@@ -124,7 +124,7 @@ ExercismManager class >> trackConfigHeader [
 		'version' -> self trackVersionString asInteger.
 		'online_editor' -> self editorAttributes.
 		'files' -> self filesAttributes.
-		'test_runner' -> (OrderedDictionary with: 'average_run_time' -> 1).
+		'test_runner' -> (OrderedDictionary with: 'average_run_time' -> 2).
 		}
 ]
 
