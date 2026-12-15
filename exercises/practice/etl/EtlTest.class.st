@@ -81,7 +81,7 @@ EtlTest class >> exerciseTitle [
 { #category : 'config' }
 EtlTest class >> uuid [
 	"Answer a unique id for this exercise"
-	^'40fc7a5a-297f-46b0-8b3d-741ba8cdbff3'
+	^'5bf981a0-0647-4867-9026-b25021b48a23'
 ]
 
 { #category : 'config' }
