@@ -13,7 +13,8 @@
       "IsbnVerifierTest.class.st"
     ],
     "example": [
-      ".meta/solution/IsbnVerifier.class.st"
+      ".meta/solution/IsbnVerifier.class.st",
+      ".meta/solution/ISBN.class.st"
     ]
   },
   "blurb": "Check if a given string is a valid ISBN-10 number.",

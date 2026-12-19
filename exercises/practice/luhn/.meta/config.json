@@ -14,7 +14,8 @@
       "LuhnTest.class.st"
     ],
     "example": [
-      ".meta/solution/Luhn.class.st"
+      ".meta/solution/Luhn.class.st",
+      ".meta/solution/LuhnNumber.class.st"
     ]
   },
   "blurb": "Given a number determine whether or not it is valid per the Luhn formula.",

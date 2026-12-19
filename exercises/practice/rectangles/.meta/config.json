@@ -13,7 +13,12 @@
       "RectanglesTest.class.st"
     ],
     "example": [
-      ".meta/solution/Rectangles.class.st"
+      ".meta/solution/Rectangles.class.st",
+      ".meta/solution/LineSegment.extension.st",
+      ".meta/solution/Point.extension.st",
+      ".meta/solution/Region.class.st",
+      ".meta/solution/RegionTest.class.st",
+      ".meta/solution/SequenceableCollection.extension.st"
     ]
   },
   "blurb": "Count the rectangles in an ASCII diagram."

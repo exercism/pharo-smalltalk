@@ -13,7 +13,10 @@
       "RobotSimulatorTest.class.st"
     ],
     "example": [
-      ".meta/solution/RobotSimulator.class.st"
+      ".meta/solution/RobotSimulator.class.st",
+      ".meta/solution/Bearing.class.st",
+      ".meta/solution/BearingTest.class.st",
+      ".meta/solution/Robot.class.st"
     ]
   },
   "blurb": "Write a robot simulator.",
