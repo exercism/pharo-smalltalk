@@ -13,7 +13,8 @@
       "TournamentTest.class.st"
     ],
     "example": [
-      ".meta/solution/Tournament.class.st"
+      ".meta/solution/Tournament.class.st",
+      ".meta/solution/ResultTally.class.st"
     ]
   },
   "blurb": "Tally the results of a small football competition."

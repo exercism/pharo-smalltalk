@@ -298,3 +298,25 @@ ExercismGeneratorTest >> testSuccessfulGenerateDoesNotSignalException [
 		raise: Error
 		description: 'Signaled an error after succesful generation'
 ]
+
+{ #category : 'tests' }
+ExercismGeneratorTest >> testUpdateExampleFilesForExercise [
+
+	| metaDirectory config |
+	instance osSubProcess: SuccessfulTestOSProcess.
+	metaDirectory := memoryFileReference / 'two-fer' / '.meta'.
+	#('Zebra.class.st' 'TwoFer.class.st' 'Integer.extension.st') do: [ :name |
+		(metaDirectory / 'solution' / name) ensureCreateFile ].
+	(metaDirectory / 'config.json') ensureCreateFile
+		writeStreamDo: [ :stream |
+			stream nextPutAll: '{"authors": ["macta"], "files": {"test": ["TwoFerTest.class.st"], "example": [".meta/solution/TwoFer.class.st"]}}' ].
+
+	instance updateExampleFilesForExercise: 'two-fer'.
+
+	config := STON fromString: (metaDirectory / 'config.json') contents.
+	self assert: (config at: 'authors') equals: #('macta').
+	self assert: ((config at: 'files') at: 'test') equals: #('TwoFerTest.class.st').
+	self
+		assert: ((config at: 'files') at: 'example')
+		equals: #('.meta/solution/TwoFer.class.st' '.meta/solution/Integer.extension.st' '.meta/solution/Zebra.class.st')
+]

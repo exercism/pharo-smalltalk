@@ -339,6 +339,7 @@ ExercismGenerator >> generateForExercise: slugName [
 	"run configlet commands for given exercise"
 	self runTestSpecificationsUpdateForExercise: slugName.
 	self runDocsAndMetadataUpdateForExercise: slugName.
+	self updateExampleFilesForExercise: slugName.
 ]
 
 { #category : 'helper' }
@@ -490,6 +491,7 @@ ExercismGenerator >> runConfigletCommandsForActiveExercices [
 		thenDo: [ :ex |
 			self runTestSpecificationsUpdateForExercise: ex name.
 			self runDocsAndMetadataUpdateForExercise: ex name.
+			self updateExampleFilesForExercise: ex name.
 		]
 ]
 
@@ -504,6 +506,20 @@ ExercismGenerator >> runDocsAndMetadataUpdateForExercise: slugName [
 		redirectStdout;
 		runAndWait.
 	
+	self printAndHandleProcessResult: result.
+]
+
+{ #category : 'generation' }
+ExercismGenerator >> runFormatForExercise: slugName [
+	| result |
+
+	result := self osSubProcess new
+		command: './bin/configlet';
+		workingDirectory: self basePathReference fullName;
+		arguments: {'fmt'. '-uy'. '-e'. slugName.} asArray;
+		redirectStdout;
+		runAndWait.
+
 	self printAndHandleProcessResult: result.
 ]
 
@@ -544,6 +560,29 @@ ExercismGenerator >> updateConfig [
 ExercismGenerator >> updateConfig: aBool [
 
 	updateConfig := aBool
+]
+
+{ #category : 'generation' }
+ExercismGenerator >> updateExampleFilesForExercise: slugName [
+
+	"configlet lists only the main example file, so add the other files of the example solution after it"
+	| metaDirectoryRef configFile config files mainFile exampleFiles |
+	metaDirectoryRef := (self exerciseDirReferenceFrom: slugName) / '.meta'.
+	configFile := metaDirectoryRef / 'config.json'.
+	configFile isFile ifFalse: [ ^ self ].
+
+	config := STON fromString: configFile contents.
+	files := config at: 'files'.
+	mainFile := (files at: 'example') first.
+	exampleFiles := (metaDirectoryRef / 'solution') files collect: [ :file | '.meta/solution/', file basename ].
+	files at: 'example' put: { mainFile }, (exampleFiles copyWithout: mainFile) sorted.
+
+	configFile
+		ensureDelete;
+		writeStreamDo: [ :stream |
+		 	stream nextPutAll: (STONJSONWriter streamContentsOf: config) ].
+
+	self runFormatForExercise: slugName
 ]
 
 { #category : 'helper' }
