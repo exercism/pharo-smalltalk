@@ -300,7 +300,7 @@ ExercismGeneratorTest >> testSuccessfulGenerateDoesNotSignalException [
 ]
 
 { #category : 'tests' }
-ExercismGeneratorTest >> testUpdateExampleFilesForExercise [
+ExercismGeneratorTest >> testUpdateExampleFilesInConfigOfExercise [
 
 	| metaDirectory config |
 	instance osSubProcess: SuccessfulTestOSProcess.
@@ -311,7 +311,7 @@ ExercismGeneratorTest >> testUpdateExampleFilesForExercise [
 		writeStreamDo: [ :stream |
 			stream nextPutAll: '{"authors": ["macta"], "files": {"test": ["TwoFerTest.class.st"], "example": [".meta/solution/TwoFer.class.st"]}}' ].
 
-	instance updateExampleFilesForExercise: 'two-fer'.
+	instance updateExampleFilesInConfigOfExercise: 'two-fer'.
 
 	config := STON fromString: (metaDirectory / 'config.json') contents.
 	self assert: (config at: 'authors') equals: #('macta').
@@ -319,4 +319,47 @@ ExercismGeneratorTest >> testUpdateExampleFilesForExercise [
 	self
 		assert: ((config at: 'files') at: 'example')
 		equals: #('.meta/solution/TwoFer.class.st' '.meta/solution/Integer.extension.st' '.meta/solution/Zebra.class.st')
+]
+
+{ #category : 'tests' }
+ExercismGeneratorTest >> testUpdateExampleFilesInConfigOfExerciseAreInOrder [
+
+	| metaDirectory config |
+	instance osSubProcess: SuccessfulTestOSProcess.
+	metaDirectory := memoryFileReference / 'two-fer' / '.meta'.
+	#('Abc.class.st' 'TwoFer.class.st' 'Integer.extension.st') do: [ :name |
+		(metaDirectory / 'solution' / name) ensureCreateFile ].
+	(metaDirectory / 'config.json') ensureCreateFile
+		writeStreamDo: [ :stream |
+			stream nextPutAll: '{"authors": ["macta"], "files": {"test": ["TwoFerTest.class.st"], "example": [".meta/solution/TwoFer.class.st"]}}' ].
+
+	
+	instance updateExampleFilesInConfigOfExercise: 'two-fer'.
+
+	config := STON fromString: (metaDirectory / 'config.json') contents.
+	self assert: (config at: 'authors') equals: #('macta').
+	self assert: ((config at: 'files') at: 'test') equals: #('TwoFerTest.class.st').
+	
+	"updating of solution files, should be in correct order, but main solution file should be the first"
+	self
+		assert: ((config at: 'files') at: 'example')
+		equals: #('.meta/solution/TwoFer.class.st' '.meta/solution/Abc.class.st' '.meta/solution/Integer.extension.st' )
+]
+
+{ #category : 'tests' }
+ExercismGeneratorTest >> testUpdateExampleFilesMissingConfigRaisesError [
+
+	| metaDirectory |
+	instance osSubProcess: SuccessfulTestOSProcess.
+	metaDirectory := memoryFileReference / 'two-fer' / '.meta'.
+	#('Zebra.class.st' 'TwoFer.class.st' 'Integer.extension.st') do: [ :name |
+		(metaDirectory / 'solution' / name) ensureCreateFile ].
+
+	self 
+		should: [instance updateExampleFilesInConfigOfExercise: 'two-fer'] 
+		raise: ExDomainError 
+		whoseDescriptionIncludes: 'Config file missing'  
+		description: 'Updating example files in missing configuration file of exercise should raise error'
+
+	
 ]
