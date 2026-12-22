@@ -14,7 +14,8 @@
       "DieTest.class.st"
     ],
     "example": [
-      ".meta/solution/Die.class.st"
+      ".meta/solution/Die.class.st",
+      ".meta/solution/DieHandle.class.st"
     ]
   },
   "blurb": "A small DSL for dice rolling"

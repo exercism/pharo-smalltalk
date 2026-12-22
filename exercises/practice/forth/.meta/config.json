@@ -13,7 +13,8 @@
       "ForthTest.class.st"
     ],
     "example": [
-      ".meta/solution/Forth.class.st"
+      ".meta/solution/Forth.class.st",
+      ".meta/solution/ForthWord.class.st"
     ]
   },
   "blurb": "Implement an evaluator for a very simple subset of Forth."

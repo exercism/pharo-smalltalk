@@ -145,7 +145,7 @@ ExercismGenerator >> basePathReference [
 	^ basePath asFileReference
 ]
 
-{ #category : 'helper' }
+{ #category : 'configlet update commands' }
 ExercismGenerator >> checkOrUpdateConfiglet [
 
 	(self configletRootReference / 'configlet') isFile
@@ -222,7 +222,7 @@ ExercismGenerator >> exercismExercise: anExerciseClass [
 	exercismExercise := anExerciseClass 
 ]
 
-{ #category : 'helper' }
+{ #category : 'configlet update commands' }
 ExercismGenerator >> fetchConfiglet [
 	
 	|result |		
@@ -339,6 +339,9 @@ ExercismGenerator >> generateForExercise: slugName [
 	"run configlet commands for given exercise"
 	self runTestSpecificationsUpdateForExercise: slugName.
 	self runDocsAndMetadataUpdateForExercise: slugName.
+	"update example file names in exercise configuration"
+	self updateExampleFilesInConfigOfExercise: slugName.	
+	self runFormatConfigForExercise: slugName.
 ]
 
 { #category : 'helper' }
@@ -482,7 +485,21 @@ ExercismGenerator >> printAndHandleProcessResult: processResult [
 ] ensure: [ processResult closeAndCleanStreams ]
 ]
 
-{ #category : 'generation' }
+{ #category : 'configlet update commands' }
+ExercismGenerator >> runConfigFormatForExercise: slugName [
+	| result |
+
+	result := self osSubProcess new
+		command: './bin/configlet';
+		workingDirectory: self basePathReference fullName;
+		arguments: {'fmt'. '-uy'. '-e'. slugName.} asArray;
+		redirectStdout;
+		runAndWait.
+
+	self printAndHandleProcessResult: result.
+]
+
+{ #category : 'configlet update commands' }
 ExercismGenerator >> runConfigletCommandsForActiveExercices [
 	
 		self exercismExercise allExercises
@@ -490,10 +507,12 @@ ExercismGenerator >> runConfigletCommandsForActiveExercices [
 		thenDo: [ :ex |
 			self runTestSpecificationsUpdateForExercise: ex name.
 			self runDocsAndMetadataUpdateForExercise: ex name.
+			self updateExampleFilesInConfigOfExercise: ex name.
+			self runFormatConfigForExercise: ex name. 
 		]
 ]
 
-{ #category : 'generation' }
+{ #category : 'configlet update commands' }
 ExercismGenerator >> runDocsAndMetadataUpdateForExercise: slugName [
 	| result |	
 		
@@ -507,7 +526,21 @@ ExercismGenerator >> runDocsAndMetadataUpdateForExercise: slugName [
 	self printAndHandleProcessResult: result.
 ]
 
-{ #category : 'generation' }
+{ #category : 'configlet update commands' }
+ExercismGenerator >> runFormatConfigForExercise: slugName [
+	| result |
+
+	result := self osSubProcess new
+		command: './bin/configlet';
+		workingDirectory: self basePathReference fullName;
+		arguments: {'fmt'. '-uy'. '-e'. slugName.} asArray;
+		redirectStdout;
+		runAndWait.
+
+	self printAndHandleProcessResult: result.
+]
+
+{ #category : 'configlet update commands' }
 ExercismGenerator >> runTestSpecificationsUpdateForExercise: slugName [
 	| result |	
 		
@@ -544,6 +577,27 @@ ExercismGenerator >> updateConfig [
 ExercismGenerator >> updateConfig: aBool [
 
 	updateConfig := aBool
+]
+
+{ #category : 'helper' }
+ExercismGenerator >> updateExampleFilesInConfigOfExercise: slugName [
+
+	"configlet lists only the main example file, so add the other files of the example solution after it"
+	| metaDirectoryRef configFile config files mainFileName exampleFiles |
+	metaDirectoryRef := (self exerciseDirReferenceFrom: slugName) / '.meta'.
+	configFile := metaDirectoryRef / 'config.json'.
+	configFile isFile ifFalse: [self traceCr: 'Config file of exercise does not exist. Skipping test file generation in config.'. ^ self].
+
+	config := STON fromString: configFile contents.
+	files := config at: 'files'.
+	mainFileName := '.meta/solution/{1}.class.st' format: {slugName kebabAsCamelCase}.
+	exampleFiles := (metaDirectoryRef / 'solution') files collect: [ :file | '.meta/solution/', file basename ].
+	files at: 'example' put: { mainFileName }, (exampleFiles copyWithout: mainFileName) sorted.
+
+	configFile
+		ensureDelete;
+		writeStreamDo: [ :stream |
+		 	stream nextPutAll: (STONJSONWriter streamContentsOf: config) ].
 ]
 
 { #category : 'helper' }

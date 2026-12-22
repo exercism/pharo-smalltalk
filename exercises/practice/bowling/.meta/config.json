@@ -13,7 +13,8 @@
       "BowlingTest.class.st"
     ],
     "example": [
-      ".meta/solution/Bowling.class.st"
+      ".meta/solution/Bowling.class.st",
+      ".meta/solution/Frame.class.st"
     ]
   },
   "blurb": "Score a bowling game.",

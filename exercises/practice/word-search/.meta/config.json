@@ -11,7 +11,9 @@
       "WordSearchTest.class.st"
     ],
     "example": [
-      ".meta/solution/WordSearch.class.st"
+      ".meta/solution/WordSearch.class.st",
+      ".meta/solution/Point.extension.st",
+      ".meta/solution/WordSearchResult.class.st"
     ]
   },
   "blurb": "Create a program to solve a word search puzzle."
