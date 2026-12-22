@@ -586,11 +586,7 @@ ExercismGenerator >> updateExampleFilesInConfigOfExercise: slugName [
 	| metaDirectoryRef configFile config files mainFileName exampleFiles |
 	metaDirectoryRef := (self exerciseDirReferenceFrom: slugName) / '.meta'.
 	configFile := metaDirectoryRef / 'config.json'.
-	configFile isFile ifFalse: [
-		ExDomainError signal: ('Config file missing for exercise: {1}, not found in: {2}.' 
-			format: {slugName. metaDirectoryRef pathString}
-		)
-	].
+	configFile isFile ifFalse: [self traceCr: 'Config file of exercise does not exist. Skipping test file generation in config.'. ^ self].
 
 	config := STON fromString: configFile contents.
 	files := config at: 'files'.

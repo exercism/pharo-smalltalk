@@ -347,7 +347,7 @@ ExercismGeneratorTest >> testUpdateExampleFilesInConfigOfExerciseAreInOrder [
 ]
 
 { #category : 'tests' }
-ExercismGeneratorTest >> testUpdateExampleFilesMissingConfigRaisesError [
+ExercismGeneratorTest >> testUpdateExampleFilesMissingConfigShouldExitSilently [
 
 	| metaDirectory |
 	instance osSubProcess: SuccessfulTestOSProcess.
@@ -356,10 +356,9 @@ ExercismGeneratorTest >> testUpdateExampleFilesMissingConfigRaisesError [
 		(metaDirectory / 'solution' / name) ensureCreateFile ].
 
 	self 
-		should: [instance updateExampleFilesInConfigOfExercise: 'two-fer'] 
-		raise: ExDomainError 
-		whoseDescriptionIncludes: 'Config file missing'  
-		description: 'Updating example files in missing configuration file of exercise should raise error'
+		shouldnt: [instance updateExampleFilesInConfigOfExercise: 'two-fer'] 
+		raise: Error 
+		description: 'Missing config file of exercise, when generating test files in config should be skipped silently.'
 
 	
 ]
