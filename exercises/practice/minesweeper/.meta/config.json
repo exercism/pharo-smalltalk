@@ -10,7 +10,10 @@
       "MinesweeperTest.class.st"
     ],
     "example": [
-      ".meta/solution/Minesweeper.class.st"
+      ".meta/solution/Minesweeper.class.st",
+      ".meta/solution/Array.extension.st",
+      ".meta/solution/Character.extension.st",
+      ".meta/solution/Integer.extension.st"
     ]
   },
   "blurb": "Add the numbers to a minesweeper board."
